@@ -1,0 +1,17 @@
+---
+- name: Configure Ubuntu webserver
+  hosts: webservers
+  become: true
+
+  roles:
+    - role: common
+      tags: common
+
+    - role: nginx
+      tags: nginx
+    
+    - role: podman
+      tags: podman
+
+    - role: chitthi
+      tags: chitthi

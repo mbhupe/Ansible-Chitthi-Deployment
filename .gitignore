@@ -1,0 +1,24 @@
+# Ansible Vault and secrets
+* vault-password*
+**/*vault*.yml
+
+# Local inventory
+inventory/hosts.ini
+
+# SSH keys
+*.pem
+*.key
+id_rsa
+id_ed25519
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Ansible temporary files
+*.retry
+
+# macOS
+.DS_Store

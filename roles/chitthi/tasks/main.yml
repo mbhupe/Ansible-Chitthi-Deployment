@@ -1,0 +1,70 @@
+
+---
+- name: Create Chitthi deployment directory
+  ansible.builtin.file:
+    path: "{{ chitthi_deploy_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Create persistent database directory
+  ansible.builtin.file:
+    path: "{{ chitthi_deploy_dir }}/data"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Deploy Compose configuration
+  ansible.builtin.template:
+    src: compose.yaml.j2
+    dest: "{{ chitthi_deploy_dir }}/compose.yaml"
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Deploy Caddy configuration
+  ansible.builtin.copy:
+    content: |
+      :80 {
+          handle_path /api/* {
+              reverse_proxy backend:8000
+          }
+
+          handle {
+              reverse_proxy frontend:3000
+          }
+      }
+    dest: "{{ chitthi_deploy_dir }}/Caddyfile"
+    owner: root
+    group: root
+    mode: '0644'
+
+
+- name: Pull Chitthi container images
+  ansible.builtin.command:
+    cmd: podman-compose pull
+    chdir: "{{ chitthi_deploy_dir }}"
+  register: image_pull
+  changed_when: true
+
+- name: Start Chitthi containers
+  ansible.builtin.command:
+    cmd: podman-compose up -d
+    chdir: "{{ chitthi_deploy_dir }}"
+  register: deployment
+  changed_when: true
+
+- name: Check running Chitthi containers
+  ansible.builtin.command:
+    cmd: podman-compose ps
+    chdir: "{{ chitthi_deploy_dir }}"
+  register: container_status
+  changed_when: false
+
+- name: Display container status
+  ansible.builtin.debug:
+    var: container_status.stdout_lines
+
+

@@ -1,0 +1,8 @@
+---
+app_name: Chitthi
+app_environment: development
+app_port: 80
+
+chitthi_deploy_dir: /opt/chitthi
+chitthi_frontend_image: ghcr.io/mbhupe/chitthi-frontend:latest
+chitthi_backend_image: ghcr.io/mbhupe/chitthi-backend:latest
